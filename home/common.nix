@@ -10,6 +10,12 @@
     pkgs.tokei
     pkgs.tmux
     pkgs.tree
+    # Neovim dependencie
+    pkgs.nodejs
+    pkgs.tree-sitter
+    pkgs.gcc
+    pkgs.go 
+    pkgs.unzip
   ];
 
   home.file = {
