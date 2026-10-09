@@ -1,4 +1,8 @@
+# MacOs
 *.DS_STORE
+
+# NixOS
+/result
 
 .config/darktable
 .config/gtk-2.0
