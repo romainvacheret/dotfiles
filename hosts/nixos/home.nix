@@ -4,6 +4,7 @@
   imports = [
     ../../home/common.nix
     ../../home/modules/folder-paths.nix
+    ../../home/modules/desktop-apps.nix
   ];
 
 
