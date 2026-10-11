@@ -77,11 +77,14 @@ nix.settings.experimental-features = [
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
 
+programs.zsh.enable = true;
+
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users."romain" = {
     isNormalUser = true;
     description = "Romain";
     extraGroups = [ "networkmanager" "wheel" ];
+    shell = pkgs.zsh;
     packages = with pkgs; [
     #  thunderbird
     ];
@@ -96,10 +99,11 @@ nix.settings.experimental-features = [
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
    environment.systemPackages = with pkgs; [
-     git
      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
      wget
    ];
+
+   environment.pathsToLink = [ "/share/zsh" ];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

@@ -1,6 +1,11 @@
 { pkgs, pkgsUnstable, ... }:
 
 {
+  imports = [
+    ./modules/git.nix
+    ./modules/zsh.nix
+  ];
+
   home.packages = [
     pkgs.eza
     pkgs.lazygit
