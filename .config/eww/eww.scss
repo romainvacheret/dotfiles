@@ -1,0 +1,18 @@
+* {
+  all: unset;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+window {
+  background-color: #20242c;
+  color: #eeeeee;
+}
+
+button {
+  padding: 0 12px;
+}
+
+button:hover {
+  background-color: #394150;
+}

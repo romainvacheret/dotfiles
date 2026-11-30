@@ -12,11 +12,16 @@
     # Keep disabled on Ubuntu because fails with an OpenGL error
     # pkgs.ghostty
     pkgs.i3
+    pkgs.eww
   ];
 
   home.file.".config/i3/config" = {
     source = ../.config/i3/config;
     force = true;
+  };
+
+  home.file.".config/eww" = {
+    source = ../.config/eww;
   };
 
   home.stateVersion = "24.11";
