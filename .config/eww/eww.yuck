@@ -1,8 +1,47 @@
 (defpoll clock :interval "10s"
   "date '+%a %d %b %H:%M'")
 
+(defvar power-action "")
+
+(deflisten audio
+  :initial '{"volume":0,"muted":false,"mic":0,"mic_muted":false}'
+  "sh scripts/audio-listen.sh")
+
 (deflisten current-workspace :initial "0"
   "sh scripts/workspaces.sh")
+
+(deflisten keyboard-layout :initial '{"label":"…","name":"Unknown"}'
+  "sh scripts/keyboard-layout.sh")
+
+(defwidget keyboard-indicator []
+  (label :class "keyboard-layout"
+         :text {keyboard-layout.label}
+         :tooltip "Keyboard layout: ${keyboard-layout.name}"))
+
+(defpoll battery :interval "10s"
+  :initial '{"present":false,"capacity":0,"status":"Unknown"}'
+  "sh scripts/battery.sh")
+
+(defpoll network :interval "5s"
+  :initial '{"kind":"disconnected","name":"Disconnected","device":""}'
+  "sh scripts/network.sh")
+
+(defwidget network-indicator []
+  (button :class {network.kind == "disconnected" ? "network-button disconnected" : "network-button"}
+          :tooltip "${network.name}${network.device == '' ? '' : ' (' + network.device + ')'} — click to manage connections"
+          :onclick "nm-connection-editor"
+    (label :class "network-icon"
+           :text {network.kind == "ethernet" ? "󰈀" : network.kind == "wifi" ? "" : "󰖪"})))
+
+(defwidget battery-indicator []
+  (box :class "battery-module" :visible {battery.present}
+       :valign "center" :space-evenly false
+       :tooltip "Battery: ${battery.capacity}% — ${battery.status}"
+    (circular-progress :value {battery.capacity} :thickness 3
+                       :start-at 75 :clockwise true :width 24 :height 24
+                       :class {battery.status == "Charging" ? "battery-ring charging" : battery.capacity <= 20 ? "battery-ring low" : "battery-ring"}
+      (label :class "battery-icon"
+             :text {battery.status == "Charging" ? "ϟ" : "●"}))))
 
 (defwidget workspace-dot [number]
   (button :class "workspace-button"
@@ -14,15 +53,108 @@
 (defwidget bar-content []
   (centerbox :orientation "horizontal"
     (box :space-evenly false :spacing 4
+      (button :class "nixos-button" :tooltip "Power menu"
+              :onclick "eww -c . update power-action=; eww -c . open --toggle power-popup"
+        (label :class "nixos-icon" :text ""))
       (workspace-dot :number 1)
       (workspace-dot :number 2)
       (workspace-dot :number 3)
       (workspace-dot :number 4)
       (workspace-dot :number 5))
-    (label :text clock)
+    (button :tooltip "Open calendar"
+            :onclick "eww -c . open --toggle calendar-popup"
+      clock)
     (box :halign "end" :space-evenly false
+      (keyboard-indicator)
+      (network-indicator)
+      (battery-indicator)
+      (button :tooltip "Open sound controls (right-click to mute)"
+              :onclick "eww -c . open --toggle audio-popup"
+              :onrightclick "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+        (box :space-evenly false :spacing 8
+          (label :class "audio-icon"
+                 :text {audio.muted ? "󰝟" : audio.volume == 0 ? "󰕿" : audio.volume < 50 ? "󰖀" : "󰕾"})
+          (label :text "${audio.volume}%"))))))
+
+(defwidget audio-controls []
+  (box :class "popup audio-popup" :orientation "vertical" :space-evenly false :spacing 12
+       :valign "center" :halign "center"
+    (box :orientation "vertical" :space-evenly false :spacing 4
       (button :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle"
-        "Mute"))))
+        (box :halign "center" :space-evenly false :spacing 8
+          (label :class "audio-icon" :text {audio.muted ? "󰝟" : "󰕾"})
+          (label :text {audio.muted ? "Speaker: muted" : "Speaker: ${audio.volume}%"})))
+      (scale :class "volume-slider" :orientation "horizontal"
+             :min 0 :max 100 :value {min(audio.volume, 100)}
+             :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%"))
+    (box :orientation "vertical" :space-evenly false :spacing 4
+      (button :onclick "pactl set-source-mute @DEFAULT_SOURCE@ toggle"
+        (box :halign "center" :space-evenly false :spacing 8
+          (label :class "audio-icon" :text {audio.mic_muted ? "󰍭" : "󰍬"})
+          (label :text {audio.mic_muted ? "Microphone: muted" : "Microphone: ${audio.mic}%"})))
+      (scale :class "volume-slider" :orientation "horizontal"
+             :min 0 :max 100 :value {min(audio.mic, 100)}
+             :onchange "pactl set-source-volume @DEFAULT_SOURCE@ {}%"))))
+
+(defwidget calendar-content []
+  (box :class "popup" :orientation "vertical" :space-evenly false :spacing 12
+    (centerbox
+      (label :text "Calendar")
+      (label :text "")
+      (button :onclick "eww -c . close calendar-popup" "Close"))
+    (calendar :show-heading true :show-day-names true :show-week-numbers true)))
+
+(defwidget power-option [icon title command]
+  (button :onclick command
+    (box :space-evenly false :spacing 12
+      (label :class "power-icon" :text icon)
+      (label :text title))))
+
+(defwidget power-content []
+  (stack :class "popup power-popup" :same-size false
+         :selected {power-action == "" ? 0 : 1}
+    (box :orientation "vertical" :space-evenly false :spacing 6
+      (power-option :icon "󰌾" :title "Lock"
+        :command "eww -c . close power-popup; sh scripts/power.sh lock")
+      (power-option :icon "󰒲" :title "Suspend"
+        :command "eww -c . close power-popup; sh scripts/power.sh suspend")
+      (power-option :icon "󰍃" :title "Log out"
+        :command "eww -c . close power-popup; eww -c . update power-action=logout; eww -c . open power-popup")
+      (power-option :icon "󰜉" :title "Restart"
+        :command "eww -c . close power-popup; eww -c . update power-action=restart; eww -c . open power-popup")
+      (power-option :icon "󰐥" :title "Shut down"
+        :command "eww -c . close power-popup; eww -c . update power-action=shutdown; eww -c . open power-popup"))
+    (box :orientation "vertical" :space-evenly false :spacing 12
+      (label :text {power-action == "logout" ? "Log out?" : power-action == "restart" ? "Restart?" : "Shut down?"})
+      (label :text "Save your work\nbefore continuing.")
+      (box :space-evenly true :spacing 8
+        (button :onclick "eww -c . close power-popup; eww -c . update power-action=; eww -c . open power-popup" "Cancel")
+        (button :class "power-confirm"
+                :onclick "sh scripts/power.sh ${power-action}" "Confirm")))))
+
+(defwindow power-popup
+  :monitor 0
+  :geometry (geometry :x "12px" :y "40px" :width "1px" :height "1px" :anchor "top left")
+  :stacking "fg"
+  :windowtype "normal"
+  :wm-ignore true
+  (power-content))
+
+(defwindow audio-popup
+  :monitor 0
+  :geometry (geometry :x "12px" :y "40px" :width "300px" :height "140px" :anchor "top right")
+  :stacking "fg"
+  :windowtype "normal"
+  :wm-ignore true
+  (audio-controls))
+
+(defwindow calendar-popup
+  :monitor 0
+  :geometry (geometry :y "40px" :width "320px" :height "280px" :anchor "top center")
+  :stacking "fg"
+  :windowtype "normal"
+  :wm-ignore true
+  (calendar-content))
 
 (defwindow bar
   :monitor 0
