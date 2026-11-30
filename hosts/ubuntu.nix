@@ -5,6 +5,7 @@
     ../home/common.nix
     ../home/modules/eww-rebuild.nix
     ../home/modules/rofi.nix
+    ../home/modules/thunar.nix
   ];
 
   home.username = "romain";
@@ -26,6 +27,15 @@
   ];
 
   fonts.fontconfig.enable = true;
+
+  # Preserve Ubuntu's existing browser associations when managing mimeapps.list.
+  xdg.mimeApps.defaultApplications = {
+    "text/html" = [ "firefox_firefox.desktop" ];
+    "x-scheme-handler/http" = [ "firefox_firefox.desktop" ];
+    "x-scheme-handler/https" = [ "firefox_firefox.desktop" ];
+    "x-scheme-handler/about" = [ "firefox_firefox.desktop" ];
+    "x-scheme-handler/unknown" = [ "firefox_firefox.desktop" ];
+  };
 
   home.file.".config/i3/config" = {
     source = ../.config/i3/config;
