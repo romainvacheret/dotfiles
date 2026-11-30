@@ -4,6 +4,7 @@
   imports = [
     ../home/common.nix
     ../home/modules/eww-rebuild.nix
+    ../home/modules/rofi.nix
   ];
 
   home.username = "romain";

@@ -1,0 +1,145 @@
+/* Layout adapted from adi1090x's Type 1, Style 5.
+ * https://github.com/adi1090x/rofi/blob/master/files/launchers/type-1/style-5.rasi
+ * Palette: https://github.com/adi1090x/rofi/blob/master/files/colors/gruvbox.rasi
+ */
+@theme "default"
+
+* {
+    background: #282828;
+    background-alt: #353535;
+    foreground: #ebdbb2;
+    selected: #83a598;
+    active: #b8bb26;
+    urgent: #fb4934;
+
+    lightbg: @background-alt;
+    lightfg: @selected;
+    red: @urgent;
+    blue: @active;
+
+    normal-background: @background;
+    normal-foreground: @foreground;
+    alternate-normal-background: @background-alt;
+    alternate-normal-foreground: @foreground;
+    selected-normal-background: @selected;
+    selected-normal-foreground: @background;
+
+    active-background: @background;
+    active-foreground: @active;
+    alternate-active-background: @background-alt;
+    alternate-active-foreground: @active;
+    selected-active-background: @active;
+    selected-active-foreground: @background;
+
+    urgent-background: @background;
+    urgent-foreground: @urgent;
+    alternate-urgent-background: @background-alt;
+    alternate-urgent-foreground: @urgent;
+    selected-urgent-background: @urgent;
+    selected-urgent-foreground: @background;
+
+    border-color: @background-alt;
+    separatorcolor: @background-alt;
+}
+
+entry {
+    placeholder-color: #a89984;
+}
+
+num-filtered-rows, num-rows, textbox-num-sep {
+    text-color: #a89984;
+}
+
+window {
+    width: 600px;
+    location: center;
+    anchor: center;
+    padding: 0px;
+    border: 0px;
+    border-radius: 10px;
+}
+
+mainbox {
+    padding: 30px;
+    spacing: 10px;
+    children: [ "inputbar", "message", "listview" ];
+}
+
+inputbar {
+    padding: 0px;
+    spacing: 10px;
+    children: [ "textbox-prompt-colon", "entry", "mode-switcher" ];
+}
+
+textbox-prompt-colon {
+    str: "";
+    font: "Symbols Nerd Font Mono 12";
+    padding: 5px 0px;
+    margin: 0px;
+    expand: false;
+    text-color: @foreground;
+}
+
+entry {
+    padding: 5px 0px;
+    placeholder: "Search...";
+}
+
+mode-switcher {
+    font: "Symbols Nerd Font Mono 12";
+    expand: false;
+    spacing: 10px;
+    border: 0px;
+}
+
+button {
+    font: "Symbols Nerd Font Mono 12";
+    width: 40px;
+    expand: false;
+    horizontal-align: 0.5;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background-color: @background-alt;
+    text-color: @foreground;
+}
+
+button selected {
+    background-color: @selected;
+    text-color: @background;
+}
+
+listview {
+    columns: 1;
+    lines: 8;
+    fixed-height: true;
+    scrollbar: true;
+    spacing: 5px;
+    padding: 0px;
+    border: 0px;
+}
+
+element {
+    padding: 5px 10px;
+    spacing: 10px;
+    border-radius: 10px;
+}
+
+element alternate.normal {
+    background-color: @background;
+}
+
+element-icon {
+    size: 24px;
+}
+
+scrollbar {
+    width: 5px;
+    handle-width: 5px;
+    handle-color: @selected;
+    background-color: @background-alt;
+    border-radius: 10px;
+}
+
+message {
+    border: 0px;
+}
