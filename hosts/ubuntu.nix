@@ -13,6 +13,7 @@
     # pkgs.ghostty
     pkgs.i3
     pkgs.eww
+    pkgs.jq
   ];
 
   home.file.".config/i3/config" = {

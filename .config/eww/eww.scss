@@ -16,3 +16,18 @@ button {
 button:hover {
   background-color: #394150;
 }
+
+.workspace-button {
+  padding: 0 8px;
+}
+
+.workspace-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border: 1px solid #eeeeee;
+  border-radius: 50%;
+}
+
+.workspace-dot.active {
+  background-color: #eeeeee;
+}
