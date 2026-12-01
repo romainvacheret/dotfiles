@@ -29,7 +29,9 @@
 (defwidget network-indicator []
   (button :class {network.kind == "disconnected" ? "network-button disconnected" : "network-button"}
           :tooltip "${network.name}${network.device == '' ? '' : ' (' + network.device + ')'} — click to manage connections"
-          :onclick "nm-connection-editor"
+          ;; Launch in the background to prevent Eww's command timeout
+          ;; from terminating the network connnection editor (in NixOs)
+          :onclick "nm-connection-editor >/dev/null 2>&1 &"
     (label :class "network-icon"
            :text {network.kind == "ethernet" ? "󰈀" : network.kind == "wifi" ? "" : "󰖪"})))
 

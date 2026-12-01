@@ -5,6 +5,11 @@
     ../../home/common.nix
     ../../home/modules/folder-paths.nix
     ../../home/modules/desktop-apps.nix
+    ../../home/modules/i3.nix
+    ../../home/modules/eww.nix
+    ../../home/modules/eww-rebuild.nix
+    ../../home/modules/rofi.nix
+    ../../home/modules/thunar.nix
   ];
 
 

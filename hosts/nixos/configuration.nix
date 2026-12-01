@@ -11,6 +11,15 @@
       ./keyboard.nix
     ];
 
+
+    services.flatpak.enable = true;
+
+  virtualisation.virtualbox.host.enable = true;
+  users.extraGroups.vboxusers.members = [ "romain" ];
+environment.extraInit = ''
+  export XDG_DATA_DIRS="$XDG_DATA_DIRS:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+'';
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -48,8 +57,25 @@ nix.settings.experimental-features = [
   };
 
   # Enable the GNOME Desktop Environment.
-  services.displayManager.gdm.enable = true;
+  # services.displayManager.gdm.enable = true;
+  # i3 does not launch properly with gdm, use lightdm instead
+  services.xserver.displayManager.lightdm.enable = true;
   services.desktopManager.gnome.enable = true;
+
+  # Enable the i3 window manager.
+  services.xserver.enable = true;
+
+  services.xserver.windowManager.i3 = {
+    enable = true;
+
+    extraPackages = with pkgs; [
+      dex
+      xss-lock
+    ];
+  };
+
+  # Enable screen locking and authentication.
+  programs.i3lock.enable = true;
 
   # Configure keymap in X11
   services.xserver.xkb = {

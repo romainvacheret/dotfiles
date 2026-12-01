@@ -17,6 +17,7 @@
     bitwarden-desktop
     brave
     obsidian
+    rapidraw
   ];
 
   programs.ghostty = {
